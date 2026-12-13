@@ -1,0 +1,27 @@
+name: Daily learning note
+
+on:
+  schedule:
+    - cron: "25 15 * * *"   # 21:25 Asia/Dhaka
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write today's note and push
+        run: |
+          python3 scripts/daily_note.py
+          git config user.name "Md Sojib Ahmed"
+          git config user.email "189368116+sojibahmed404@users.noreply.github.com"
+          git add notes/
+          if git diff --cached --quiet; then
+            echo "Nothing new today."
+          else
+            git commit -m "Daily learning note $(date -u +%F)"
+            git push
+          fi
